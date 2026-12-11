@@ -31,8 +31,8 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true); settings.setAllowContentAccess(true); view.setWebViewClient(new WebViewClient());
         view.setWebChromeClient(new WebChromeClient()); view.setBackgroundColor(0xFF000000);
     }
-    private void loadStudio(){ ambientPreview=false; getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); webView.loadUrl("file:///android_asset/www/index.html"); }
-    private void startAmbient(){ ambientPreview=true; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); webView.loadUrl("file:///android_asset/www/index.html?mode=ambient"); }
+    private void loadStudio(){ ambientPreview=false; getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); webView.loadUrl("file:///android_asset/www/index.html?platform=android"); }
+    private void startAmbient(){ ambientPreview=true; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); webView.loadUrl("file:///android_asset/www/index.html?mode=ambient&platform=android"); }
     private void pickTexture(){ Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT); intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("image/*"); intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION); startActivityForResult(intent,PICK_TEXTURE); }
     @Override protected void onActivityResult(int request,int result,Intent data){ super.onActivityResult(request,result,data); if(request!=PICK_TEXTURE||result!=RESULT_OK||data==null)return; try {
         getContentResolver().takePersistableUriPermission(data.getData(),Intent.FLAG_GRANT_READ_URI_PERMISSION);
