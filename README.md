@@ -4,6 +4,10 @@ Create a moving kaleidoscope from 21 built-in presets or your own image. Play it
 
 **[Download the latest signed APK](https://github.com/0xTHAC0/aod-kaleidoscope-studio-android/releases/latest/download/AOD-Kaleidoscope-Studio.apk)** · Android 6.0+ · [Release notes and SHA-256 checksum](https://github.com/0xTHAC0/aod-kaleidoscope-studio-android/releases/latest)
 
+<a href="https://github.com/0xTHAC0/aod-kaleidoscope-studio-android/releases/latest/download/AOD-Kaleidoscope-Studio.apk"><img src="docs/media/download-apk.png" width="244" alt="Scan to download the latest signed Android APK"></a>
+
+Scan with your Android camera to download the latest signed APK.
+
 If you have the debug build installed, save your settings before uninstalling it. The release uses a different signing key and requires a fresh install.
 
 [![Three animated Android layouts showing a frosted bloom, a blue ring around the clock and a turquoise pattern below the clock](docs/media/layouts.gif)](docs/media/kaleidoscope.mp4?raw=true)
