@@ -21,7 +21,7 @@ The Studio automatically persists the applied visual state, including a selected
 
 The Studio provides two explicit actions: start an immediate ambient preview, and open Android's screen-saver settings. Watch preview work is deferred to a later release so the first release finishes the phone ambient and Dream experience.
 
-The public web repository remains the canonical source for the Studio and ambient renderer. The private Android repository owns the native integration and bundles a synchronized copy of the renderer for offline APKs.
+The public web repository remains the canonical source for the Studio and ambient renderer. The Android repository owns the native integration and bundles a synchronized copy of the renderer for offline APKs.
 
 ## Consequences
 
