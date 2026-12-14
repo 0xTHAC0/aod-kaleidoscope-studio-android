@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" tools:node="remove" />
+    <application android:label="Kaleidoscope Bench" android:allowBackup="false" tools:replace="android:label,android:allowBackup">
+        <activity android:name=".MainActivity" tools:node="remove"/>
+        <service android:name=".KaleidoscopeDreamService" tools:node="remove"/>
+        <activity android:name=".BenchActivity" android:screenOrientation="portrait" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name=".ChargingMonitor$Startup" tools:node="remove" />
+        <service android:name=".ChargingMonitor" tools:node="remove" />
+    </application>
+</manifest>

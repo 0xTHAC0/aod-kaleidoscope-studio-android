@@ -1,1 +1,86 @@
-body.android-app .masthead,body.android-app footer,body.android-app .phone-wrap{display:none}body.android-app .studio{display:block;max-width:720px;padding:24px 16px}body.android-app .android-home{display:grid;gap:14px;max-width:520px;margin:12vh auto 0;text-align:center}body.android-app .android-home h1{font-size:32px}body.android-app .android-home p{color:var(--muted);font-size:14px;line-height:1.5}body.android-app .android-home .quiet{padding:12px}body.android-app .controls{display:none;max-width:none;width:100%;padding:22px 18px;border-radius:24px;box-shadow:none}body.android-app.configuration-open .android-home{display:none}body.android-app.configuration-open .controls{display:block}body.android-app .inspector{width:100%;max-width:none;margin-top:16px}body.android-app .inspector canvas{width:176px;height:352px}body.android-app .coordinates{gap:8px}body.android-app .presets{padding-bottom:12px}
+body.android-app .masthead,body.android-app footer,body.android-app .phone-wrap{display:none}body.android-app .studio{display:block;max-width:720px;padding:24px 16px}body.android-app .controls{display:none;max-width:none;width:100%;padding:22px 18px;border-radius:24px;box-shadow:none}body.android-app.configuration-open .android-home{display:none}body.android-app .inspector{width:100%;max-width:none;margin-top:16px}body.android-app .inspector canvas{width:176px;height:352px}body.android-app .coordinates{gap:8px}body.android-app .presets{padding-bottom:12px}
+
+body.android-app:not(.configuration-open) {background:#000}
+body.android-app:not(.configuration-open) .studio {padding:0}
+body.android-app .android-home:not([hidden]) {
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  min-height:100vh;min-height:100dvh;padding:max(32px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom));gap:16px;text-align:center;
+}
+body.android-app.configuration-open .android-home:not([hidden]) {display:none}
+.android-home header,.android-home h1,#android-start {display:flex;align-items:center;gap:10px}
+.android-home header,#android-start {width:calc(100% - 40px)}
+.android-home header {justify-content:space-between}
+.android-home h1 {font-size:21px;letter-spacing:-.7px;margin:0}
+.android-home svg {width:24px;height:24px}
+#config-toggle {width:48px;height:48px;border-radius:50%;background:#19191c;color:white;border:1px solid #29292c;display:grid;place-items:center}
+#home-preview {width:min(100%,56vh,560px);height:auto;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 68%);filter:brightness(1.12) saturate(1.12)}
+#home-name,#home-slices {display:block;text-transform:uppercase;padding:0 14px}
+#home-name {font-size:20px;letter-spacing:.14em;font-weight:600}
+#home-slices {font-size:12px;letter-spacing:.18em;color:#b4b4bd;margin-top:9px}
+#home-presets {display:flex;width:100%;overflow-x:auto;gap:8px;padding:4px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
+#home-presets::-webkit-scrollbar {display:none}
+#home-presets button {background:#101014;border:2px solid transparent;border-radius:17px;padding:3px;scroll-snap-align:center}
+#home-presets button:first-child {margin-left:auto}
+#home-presets button:last-child {margin-right:auto}
+#home-presets button[aria-pressed=true] {border-color:white}
+#home-presets canvas {display:block;width:56px;height:56px;border-radius:12px;filter:brightness(1.13)}
+#android-start {justify-content:center;min-height:56px;font-size:18px;font-weight:600;background:#244fff}
+#android-start svg {width:19px}
+.android-home button:active {opacity:.75}
+
+body.configuration-open {background:black}
+body.configuration-open .studio {padding:0}
+#editor:not([hidden]) {
+  height:100vh;height:100dvh;min-height:530px;display:grid;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding-top:max(28px,env(safe-area-inset-top));
+}
+#editor [hidden] {display:none}
+#editor header {display:flex;align-items:center;font-size:21px;font-weight:600;gap:8px;padding:0 8px}
+#editor button {border:0;color:inherit;background:transparent;min-height:44px;min-width:44px;cursor:pointer}
+#editor button:active {opacity:.7}
+#editor svg {width:22px;height:22px;vertical-align:middle}
+#editor-back svg,#import-texture svg {color:#54a7ff}
+#stage {display:flex;justify-content:center;gap:12px;padding:8px 14px 14px;min-height:0}
+#stage div {flex:1;display:flex;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+#stage span {font-size:11px;letter-spacing:.12em;color:#bec5d4;text-transform:uppercase}
+#stage canvas {min-height:0;max-height:100%;max-width:100%;object-fit:contain}
+#editor-art {width:100%;filter:brightness(1.12) saturate(1.12);-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent 98%)}
+#stage #source {width:auto;height:auto;aspect-ratio:1/2;max-height:calc(100% - 24px);touch-action:none;border-radius:10px;object-fit:fill}
+#sheet {background:#151518;border-radius:28px 28px 0 0;border-top:1px solid #313135;padding:0 18px max(32px,env(safe-area-inset-bottom))}
+#editor #sheet-handle {display:block;width:100%;min-height:24px;touch-action:none}
+#sheet-handle::after {content:'';display:block;width:40px;height:4px;border-radius:4px;background:#686870;margin:auto}
+#editor nav {display:flex;border-bottom:1px solid #35353a;gap:6px;justify-content:space-between}
+#editor nav button {font-size:clamp(13px,3.8vw,16px);color:#cccbd2;padding:0 4px;border-bottom:3px solid transparent}
+#editor nav button[aria-pressed=true] {color:#64aeff;border-color:#459bff;font-weight:600}
+#editor-body {height:clamp(224px,29vh,260px);overflow:auto;scrollbar-width:none}
+#sheet.expanded #editor-body {height:45vh}
+#editor #home-presets {width:100%;margin:0;padding:12px 0 6px}
+#editor #home-presets button {flex:none;padding:3px;border:2px solid transparent}
+#editor #home-presets button[aria-pressed=true] {border-color:white}
+#editor #home-presets canvas {width:clamp(46px,6.4vh,58px);height:auto}
+#style-name {display:block;text-align:center;font-size:18px;margin:3px auto 10px}
+.seed-row,.seed-row div,#editor-play,#import-texture {display:flex;align-items:center;justify-content:center;gap:12px}
+.seed-row div {border-radius:30px;border:1px solid #48484e;font-variant-numeric:tabular-nums}
+#editor .seed-row button {color:#64aeff;font-size:26px}
+#editor #import-texture {margin:12px 0 4px;border:1px solid #55555d;width:100%;border-radius:14px}
+#editor #editor-play {width:100%;background:#244fff;border-radius:40px;font-size:18px;font-weight:600;margin-top:12px;min-height:54px}
+#editor .range,#editor .switch-row {margin:14px 2px;font-size:15px}
+#editor .switch-row span {font-size:15px}
+#editor .switch-row small {color:#b2b2bc;font-size:13px}
+#editor .range input {display:block;margin:0;height:44px}
+#editor .range output {color:#80baff}
+#editor #panel-advanced .range {display:grid;grid-template-columns:122px 1fr;align-items:center;margin:2px 0;gap:12px}
+#editor #home-presets {scroll-padding:0 16px}
+
+#layouts {display:flex;gap:8px;padding:12px 0 0}
+#editor #layouts button {flex:1;border:1px solid #404046;border-radius:14px;padding:8px 0;font-size:13px;color:#cccdd5;line-height:1.2}
+#layouts button::before {content:'';display:block;margin:0 auto 5px;width:26px;height:26px;border-radius:50%;background:repeating-conic-gradient(#89ceff 0deg,#2352c9 15deg,#89ceff 30deg)}
+#layouts #layout-orbital::before {-webkit-mask:radial-gradient(circle,transparent 34%,black 38%)}
+#layouts #layout-infinite::before {width:35px;border-radius:0;background-size:100% 200%;background-position:top;clip-path:ellipse(50% 85% at 50% 100%)}
+#editor #layouts [aria-pressed=true] {border-color:#5caaff;background:#14284b;color:white}
+#editor #panel-display .switch-row {margin:6px 2px;min-height:44px}
+#layout-preview:not([data-layout]) :is(time,small) {display:none}
+#stage #layout-preview[data-layout] {height:100%;width:auto;aspect-ratio:1/2;flex:none;max-width:100%}
+#quality-row {display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:14px}
+#quality {background:#25252c;border:1px solid #474755;border-radius:12px;padding:8px 12px;font:inherit;color:#9ccaff}
+#editor #panel-display .switch-row {margin:2px;min-height:42px}

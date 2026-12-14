@@ -18,7 +18,57 @@
     <div class="drop" id="drop">Drop an image to load it into the polar slicer</div>
     <header class="masthead"><a href="./" aria-label="AOD Kaleidoscope Studio home">AOD / KALEIDOSCOPE</a><span>Polar texture slicer</span></header>
     <main class="studio">
-      <section class="android-home" id="android-home" hidden><h1>Ambient display</h1><p>Choose a visual state, then use it in the app or as your Android screen saver.</p><button class="apply" id="android-start">Play</button><button class="quiet" id="config-toggle">Open configuration</button></section>
+      <section class="android-home" id="android-home" hidden>
+        <header>
+          <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#73cdff" d="M16 0 20 12 32 16 20 20 16 32 12 20 0 16 12 12Z"/><path fill="#4265ff" d="M5 5 16 10 27 5 22 16 27 27 16 22 5 27 10 16Z"/><path fill="white" d="M16 10 22 16 16 22 10 16Z"/></svg>Kaleidoscope</h1>
+          <button id="config-toggle" aria-label="Open configuration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h12m4 0h4M2 12h4m4 0h12M2 19h11m4 0h5"/><circle cx="16" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="19" r="2"/></svg></button>
+        </header>
+        <canvas id="home-preview" width="720" height="720" aria-hidden="true"></canvas>
+        <div aria-live="polite"><strong id="home-name"></strong><span id="home-slices"></span></div>
+        <div id="home-presets" role="group" aria-label="Presets"></div>
+        <button class="apply" id="android-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg>Play</button>
+      </section>
+      <section id="editor" hidden aria-label="Customize">
+        <header><button id="editor-back" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>Customize</header>
+        <div id="stage">
+          <div id="source-slot" hidden><span>Source texture</span></div>
+          <div id="layout-preview"><span id="result-label" hidden>Mirrored result</span><canvas id="editor-art" width="512" height="512" aria-label="Kaleidoscope preview"></canvas>
+            <time id="sample-clock"></time><small id="sample-date"></small><small id="sample-battery"></small></div>
+        </div>
+        <div id="sheet">
+          <button id="sheet-handle" aria-label="Expand controls" aria-expanded="false"></button>
+          <nav aria-label="Customize">
+            <button id="tab-style">Style</button><button id="tab-motion">Motion</button>
+            <button id="tab-display">Display</button><button id="tab-advanced">Advanced</button>
+          </nav>
+          <div id="editor-body">
+            <section id="panel-style">
+              <div id="rail-slot"></div>
+              <strong id="style-name"></strong>
+              <div class="seed-row">Seed <div><button id="previous-seed" aria-label="Previous seed">‹</button><output id="seed-number"></output><button id="next-seed" aria-label="Next seed">›</button></div></div>
+              <button id="import-texture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="M4 18l5-5 3 3 4-5 5 6"/></svg>Upload texture</button>
+            </section>
+            <section id="panel-motion" hidden></section>
+            <section id="panel-display" hidden>
+              <div id="layouts" role="group" aria-label="Ambient layout">
+                <button id="layout-bloom">Celestial<br>Bloom</button>
+                <button id="layout-orbital">Orbital<br>Clock</button>
+                <button id="layout-infinite">Infinite<br>Canvas</button>
+              </div>
+              <label id="quality-row">Rendering quality<select id="quality">
+                <option value="auto">Auto</option><option value="standard">Standard</option>
+                <option value="hd">HD</option><option value="ultra">Ultra HD</option>
+              </select></label>
+              <label id="charging-row" class="switch-row" hidden>
+                <span><b>Wake on charger connection</b><small>Background monitor with notification. Restarts after reboot.</small></span>
+                <input id="charging-toggle" type="checkbox" />
+              </label>
+            </section>
+            <section id="panel-advanced" hidden></section>
+          </div>
+          <button id="editor-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg>Play</button>
+        </div>
+      </section>
       <section class="phone-wrap" aria-label="Always-on display preview">
         <div class="phone">
           <button class="power" id="power" aria-label="Toggle always-on display"></button>
@@ -37,16 +87,16 @@
         <div class="control-heading"><strong>Style</strong><div><button class="quiet" id="seed">Seed 1 / 5</button><label class="upload">Upload texture<input id="upload" type="file" accept="image/*" /></label></div></div>
         <div class="presets" id="presets" aria-label="Kaleidoscope styles"></div>
         <hr />
-        <label class="switch-row"><span><b>Show battery status</b><small>Display charge below the date</small></span><input id="battery-toggle" type="checkbox" checked /></label>
-        <label class="switch-row"><span><b>Live system clock</b><small>Use the current local time</small></span><input id="clock-toggle" type="checkbox" /></label>
-        <label class="switch-row"><span><b>Show source texture</b><small>Inspect the sampling aperture</small></span><input id="inspector-toggle" type="checkbox" checked /></label>
+        <label id="row-battery-toggle" class="switch-row"><span><b>Show battery status</b><small>Display charge below the date</small></span><input id="battery-toggle" type="checkbox" checked /></label>
+        <label id="row-clock-toggle" class="switch-row"><span><b>Live system clock</b><small>Use the current local time</small></span><input id="clock-toggle" type="checkbox" /></label>
+        <label id="row-inspector-toggle" class="switch-row"><span><b>Show source texture</b><small>Inspect the sampling aperture</small></span><input id="inspector-toggle" type="checkbox" checked /></label>
         <hr />
-        <label class="range"><span>Mirror symmetry slices <output id="n-output"></output></span><input id="n" type="range" min="4" max="20" value="12" /></label>
-        <label class="range"><span>Morph &amp; bloom speed <output id="speed-output"></output></span><input id="speed" type="range" min="0" max="2.5" step=".1" value="1" /></label>
+        <label id="row-n" class="range"><span>Mirror symmetry slices <output id="n-output"></output></span><input id="n" type="range" min="4" max="20" value="12" /></label>
+        <label id="row-speed" class="range"><span>Morph &amp; bloom speed <output id="speed-output"></output></span><input id="speed" type="range" min="0" max="2.5" step=".1" value="1" /></label>
         <div class="coordinates">
-          <label class="range"><span>x <output id="x-output"></output></span><input id="x" type="range" min="60" max="444" value="252" /></label>
-          <label class="range"><span>y <output id="y-output"></output></span><input id="y" type="range" min="80" max="928" value="398" /></label>
-          <label class="range"><span>θ <output id="theta-output"></output></span><input id="theta" type="range" min="0" max="360" step=".5" value="39.2" /></label>
+          <label id="row-x" class="range"><span>X <output id="x-output"></output></span><input id="x" type="range" min="60" max="444" value="252" /></label>
+          <label id="row-y" class="range"><span>Y <output id="y-output"></output></span><input id="y" type="range" min="80" max="928" value="398" /></label>
+          <label id="row-theta" class="range"><span>Rotation <output id="theta-output"></output></span><input id="theta" type="range" min="0" max="360" step=".5" value="39.2" /></label>
         </div><p class="toast" id="toast" role="status"></p>
       </section>
       <aside class="panel inspector" id="inspector" aria-labelledby="inspector-title">
