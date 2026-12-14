@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.os.BatteryManager;
 import android.os.Bundle;
 import android.content.Intent;
-import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -44,7 +43,6 @@ public class MainActivity extends Activity {
     private class AppBridge {
         @JavascriptInterface public void startAmbientPreview(){runOnUiThread(()->startAmbient());}
         @JavascriptInterface public void exitAmbientPreview(){runOnUiThread(()->loadStudio());}
-        @JavascriptInterface public void openDreamSettings(){runOnUiThread(()->startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS)));}
         @JavascriptInterface public void pickTexture(){runOnUiThread(()->pickTexture());}
         @JavascriptInterface public String batteryLevel(){return String.valueOf(MainActivity.this.batteryLevel());}
     }
