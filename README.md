@@ -8,13 +8,52 @@ Create a moving kaleidoscope from 21 built-in presets or your own image. Play it
 
 Scan with your Android camera to download the latest signed APK.
 
-If you have the debug build installed, save your settings before uninstalling it. The release uses a different signing key and requires a fresh install.
+[Install the APK](#install-the-apk) · [Set the default screen saver](#set-the-default-screen-saver) · [Enable the charging monitor](#enable-the-charging-monitor) · [Test while charging](#test-while-charging)
 
 [![Three animated Android layouts showing a frosted bloom, a blue ring around the clock and a turquoise pattern below the clock](docs/media/layouts.gif)](docs/media/kaleidoscope.mp4?raw=true)
 
 **Celestial Bloom** · **Orbital Clock** · **Infinite Canvas** (left to right)
 
 [Watch or download the full recording (MP4, 8 seconds, 3.5 MB)](docs/media/kaleidoscope.mp4?raw=true)
+
+## Install the APK
+
+1. On your Android phone, tap **Download the latest signed APK** above or scan the QR code from another screen.
+2. Open **Downloads** and tap `AOD-Kaleidoscope-Studio.apk`.
+3. If Android asks for permission to install apps, tap **Settings** and enable **Allow from this source** for the browser or file manager you used. Go back to the installer.
+4. Tap **Install**, then **Open**. If you enabled **Allow from this source**, you can switch it off again after installation.
+5. Choose a preset on the home screen. Tap the sliders icon at the top right, then **Display**. Choose a layout and leave **Rendering quality** on **Auto** for adaptive HD. Tap **Play** to preview, then tap the animation to return.
+
+**Updating an existing installation?** If you installed an earlier signed release, tap **Update** to keep your settings. If you installed a debug build, the signing keys differ. Before uninstalling it, note your settings and keep a separate copy of any imported image. Uninstalling clears the app’s local data.
+
+## Set the default screen saver
+
+1. Open your phone’s **Settings** and search for **Screen saver**. On Samsung, look under **Settings → Display → Screen saver**. Menu names vary by device.
+2. Turn on **Use screen saver** if shown. Select **AOD Kaleidoscope Studio** as the current screen saver.
+3. If you see **When to start**, choose **While charging**. On phones without this option, selecting the screen saver may be enough.
+4. Tap **Preview** or **Start now** if available. Check that your chosen preset and layout appear. The screen saver dims the artwork and clock automatically.
+
+Android controls when the screen saver runs. Your phone’s Always On Display is a separate setting. You can close the app after setup.
+
+## Enable the charging monitor
+
+This optional background service helps when connecting a charger leaves the screen asleep. Skip it if your phone already wakes reliably when plugged in.
+
+1. Open **AOD Kaleidoscope Studio** and tap the sliders icon to open **Customize**.
+2. Select **Display** and turn on **Wake on charger connection**.
+3. Allow notifications when prompted. Open the notification shade and look for **Kaleidoscope charging monitor**. It shows whether power is connected.
+
+When the display is asleep and Kaleidoscope is the selected screen saver, the monitor requests a one-second wake on a new power connection. The phone stays locked. Android then handles the idle timeout. The monitor restarts after the first unlock following a reboot and after app updates. If you force-stop the app, reopen it to resume monitoring.
+
+To stop monitoring, tap **Turn off monitor** in the notification or switch off **Wake on charger connection**. Kaleidoscope stays selected as your screen saver.
+
+## Test while charging
+
+1. If the charger is already connected, unplug it and reconnect it to trigger a new connection.
+2. Leave the screen awake and untouched for the full **Screen timeout** interval shown in Android’s Display settings. **Avoid pressing the power button to turn the screen off.** That can skip the screen saver.
+3. Look for the dimmed animation. Tap the screen to dismiss it.
+
+If the screen stays dark, wake it once and let it time out naturally. If that works, check the monitor notification and your phone’s wake restrictions. If the display stays on indefinitely, close any app keeping it awake and check whether **Developer options → Stay awake** is enabled. If only **Kaleidoscope Bench** is installed, install the signed APK above to get the screen saver and monitor.
 
 ## Choose your look
 
@@ -44,9 +83,3 @@ The Android bundle includes the original A–G textures, seven luminous SVGs H�
 The SVG sources and small PNG previews are included as app assets. To regenerate them with Node, install @resvg/resvg-js 2.6.2 in a temporary directory and run `NODE_PATH=/path/to/temp/node_modules node scripts/generate-luminous.cjs`. The Android build needs no Node dependencies. Run `node scripts/test-render-loops.mjs` for renderer checks.
 
 The web sync script replaces the Android HTML, CSS, scripts and texture directory. Reconcile these Android changes into the web source before running it. See [Samsung benchmark](docs/samsung-benchmark.md) for the separate signed measurement app.
-
-### Charging monitor
-
-Select Kaleidoscope in Android's screen saver settings and enable activation while charging. In Customize → Display, turn on **Wake on charger connection** and allow notifications. The monitor listens for power changes and requests a one-second wake only when the display is asleep and Kaleidoscope is selected. The phone stays locked. Leave the display idle until the system timeout. Pressing the power button manually can skip the screen saver.
-
-The monitor starts again after the first unlock following reboot and after app updates. Use **Turn off monitor** in its notification or disable the Display switch to opt out. Force-stopping the app suspends automatic startup until you reopen it. Android controls wake permissions and may override the selected screen saver. The isolated benchmark build excludes the monitor.
