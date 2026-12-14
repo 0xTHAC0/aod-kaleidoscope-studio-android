@@ -1,6 +1,21 @@
 # AOD Kaleidoscope Studio for Android
 
-This private Android wrapper packages the [web studio](https://github.com/0xTHAC0/aod-kaleidoscope-studio) in a full-screen WebView. The interactive Canvas renderer and bundled `A.png`–`G.png` texture collection live in `app/src/main/assets/www/`, so the core experience works without a network connection.
+Create a moving kaleidoscope from 21 built-in presets or your own image. Play it full screen or set it as Android’s screen saver while charging.
+
+[![Three animated Android layouts showing a frosted bloom, a blue ring around the clock and a turquoise pattern below the clock](docs/media/layouts.gif)](docs/media/kaleidoscope.mp4?raw=true)
+
+**Celestial Bloom** · **Orbital Clock** · **Infinite Canvas** (left to right)
+
+[Watch or download the full recording (MP4, 8 seconds, 3.5 MB)](docs/media/kaleidoscope.mp4?raw=true)
+
+## Choose your look
+
+| Home | Customize → Style | Customize → Display |
+| :---: | :---: | :---: |
+| ![Deep Cobalt Nebula on the home screen with preset carousel](docs/media/home.jpg) | ![Crimson Frost Flora with seed selector and texture upload](docs/media/style.jpg) | ![Infinite Canvas with layout, quality and charging controls](docs/media/display.jpg) |
+| Pick a preset and tap Play. | Try five starting positions or load your own texture. | Choose a layout, rendering quality and charging behavior. |
+
+The screenshots and recording were captured on an Android emulator. The app bundles the [web studio](https://github.com/0xTHAC0/aod-kaleidoscope-studio) and its Canvas renderer in `app/src/main/assets/www/` for offline playback.
 
 ## Build an APK
 
