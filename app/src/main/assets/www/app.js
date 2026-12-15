@@ -34,6 +34,91 @@ const presets = [
   const original = presets[index];
   presets.push({...original,id,seeds,vector:true,name:original.name + ' · Vector'});
 });
+// Procedural editions follow the texture presets so stored indices remain stable.
+const ringPresets = [
+  {id:'V',name:'Coral Tide',N:26,dots:15,R:29.56,theta:.00012,twist:.14,speed:1.2,
+    min:1.21,max:6.59,mode:'sine',radial:true,palette:['#FF5E3A','#C4EBF1','#4DA6FF']},
+  {id:'W',name:'Violet Pulse',N:14,dots:28,R:21.70,theta:.04533,twist:.05,speed:.9,
+    min:1,max:9.5,mode:'linear',palette:['#9B5DE5','#C4B5FD','#FF5E5B']},
+  {id:'X',name:'Lime Halo',N:10,dots:64,R:23.65,theta:.09947,twist:.015,speed:.7,
+    min:1.41,max:9.5,mode:'cosine',palette:['#E9F5A3','#8CE99A']},
+  {id:'Y',name:'Azure Spiral',N:14,dots:36,R:26.94,theta:.60403,twist:.08,speed:1.1,
+    min:3.54,max:9.08,mode:'cosine',palette:['#7B61FF','#A5C8FF','#1E90FF']}
+];
+
+const ringLimit = 30;
+const tau = Math.PI * 2;
+const shades = 65;
+for (const p of ringPresets) {
+  p.seeds = [0,37,85,170,257].map(angle => [W/2,H/2,angle]);
+  const channels = p.palette.map(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)));
+  p.ramp = Array.from({length:shades},(_,k) => {
+    const t = k*(channels.length-1)/(shades-1);
+    const i = Math.min(Math.floor(t),channels.length-2);
+    const rgb = channels[i].map((v,j) => Math.round(v+(channels[i+1][j]-v)*(t-i)));
+    return 'rgb('+rgb.join(',')+')';
+  });
+  p.directions = Array.from({length:p.dots},(_,i) =>
+    [Math.cos(tau*i/p.dots),Math.sin(tau*i/p.dots)]);
+  presets.push(p);
+}
+
+// Reuse scratch space across canvases. Group circles by shade for a bounded
+// number of fills per frame, including the 64-dot rings.
+const points = ringLimit * Math.max(...ringPresets.map(p => p.dots));
+const circles = new Float32Array(points*3);
+const nextDot = new Int16Array(points);
+const firstDot = new Int16Array(shades);
+function drawRings(c,w,h,p,count,x,y,angle,seconds,seed,bloom) {
+  const phase = seconds * 1.5 * p.speed + seed * 1.35;
+  const twist = p.twist + Math.sin(phase*.8)*.04;
+  const rotation = p.theta + phase*.35 + angle*Math.PI/180;
+  const gx = Math.cos(phase*.5), gy = Math.sin(phase*.5);
+  const inner = p.R*.65;
+  const shift = Math.sin(phase)*.45;
+  firstDot.fill(-1);
+  let index = 0;
+  for (let i=0;i<count;i++) {
+    const t = i/(count-1);
+    const radius = inner+(105-inner)*t+Math.sin(t*tau-phase*1.8)*2.5;
+    let factor;
+    if (p.mode==='sine') factor = Math.max(0,Math.sin(t*Math.PI+shift));
+    else if (p.mode==='linear') factor = Math.min(1,t*.75+(Math.sin(t*tau-phase*2)+1)*.15);
+    else factor = (1-Math.cos(t*Math.PI-phase*1.5))*.5;
+    const size = (p.min+(p.max-p.min)*factor)*.5;
+    const cos = Math.cos(i*twist+rotation), sin = Math.sin(i*twist+rotation);
+    for (let j=0;j<p.dots;j++) {
+      const dir = p.directions[j];
+      const u = dir[0]*cos-dir[1]*sin, v = dir[0]*sin+dir[1]*cos;
+      // sin(2*angle - phase) using the already rotated unit vector.
+      const color = p.radial ? t+.3*(u*gx+v*gy)*(v*gx-u*gy) : .5+radius*(u*gx-v*gy)/210;
+      const shade = Math.round(Math.max(0,Math.min(1,color))*(shades-1));
+      circles[index*3]=u*radius;
+      circles[index*3+1]=v*radius;
+      circles[index*3+2]=size;
+      nextDot[index]=firstDot[shade];
+      firstDot[shade]=index++;
+    }
+  }
+  c.clearRect(0,0,w,h);
+  c.save();
+  c.translate(w*(.5+(x-W/2)/W*.25),h*(.5+(y-H/2)/H*.25));
+  const scale = Math.min(w,h)*.47*bloom/112;
+  c.scale(scale,scale);
+  for (let k=0;k<shades;k++) {
+    if (firstDot[k]<0) continue;
+    c.fillStyle=p.ramp[k];
+    c.beginPath();
+    for (let j=firstDot[k];j>=0;j=nextDot[j]) {
+      const px=circles[3*j], py=circles[3*j+1], r=circles[3*j+2];
+      c.moveTo(px+r,py);
+      c.arc(px,py,r,0,tau);
+    }
+    c.fill();
+  }
+  c.restore();
+}
+
 const $ = (id) => document.getElementById(id);
 const dom = Object.fromEntries(['aod','source','screen','power','sleep','badge','clock','date','battery','subtitle','presets','seed','apply','upload','battery-toggle','clock-toggle','inspector-toggle','inspector','n','speed','x','y','theta','n-output','speed-output','x-output','y-output','theta-output','tele-n','tele-x','tele-y','tele-theta','inspector-title','toast','drop'].map(id=>[id,$(id)]));
 const ctx = {aod:dom.aod.getContext('2d'), source:dom.source.getContext('2d')};
@@ -164,6 +249,7 @@ function loadPresetImage(index) {
     pending.image.removeAttribute?.('src');
     pending = null;
   }
+  if (presets[index].dots) return;
   if (cache.has(index)) {
     cache.delete(index);
     cache.add(index);
@@ -193,6 +279,17 @@ function drawKaleidoscope(c,w,h,texture,N,x,y,theta,bloom=1){
   for(let i=0;i<N;i++){c.save();c.rotate(i*slice);if(i%2)c.scale(-1,1);c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-Math.PI/2-slice/2-.012,-Math.PI/2+slice/2+.012);c.closePath();c.clip();c.scale(scale,scale);c.rotate(-angle);c.drawImage(texture,-x,-y,W,H);c.restore()}
   const v=c.createRadialGradient(0,0,r*.71,0,0,r);v.addColorStop(0,'transparent');v.addColorStop(1,'rgba(0,0,0,.65)');c.fillStyle=v;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.restore();
 }
+function activeRings() {
+  const p = presets[state.selected];
+  return p.dots && !state.customTexture ? p : null;
+}
+
+function drawCurrent(c,w,h,texture,n,x,y,theta,bloom=1) {
+  const p = activeRings();
+  if (!p) return drawKaleidoscope(c,w,h,texture,n,x,y,theta,bloom);
+  drawRings(c,w,h,p,n,x,y,state.target[2],state.elapsed,state.seed,bloom);
+}
+
 function drawSource(){
   const c=ctx.source, tex=state.textures[state.selected];c.clearRect(0,0,W,H);c.drawImage(tex,0,0,W,H);c.strokeStyle='#3b82f6';c.lineWidth=4;c.strokeRect(2,2,W-4,H-4);c.fillStyle='#2563eb';c.fillRect(0,0,71,28);c.fillStyle='white';c.font='500 15px JetBrains Mono';c.fillText('IMAGE',9,19);
   c.save();c.translate(state.x,state.y);c.rotate(state.theta*Math.PI/180);const r=112,slice=Math.PI*2/state.N;c.setLineDash([8,8]);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.setLineDash([]);
@@ -201,8 +298,11 @@ function drawSource(){
 }
 function sync(){
   const p=presets[state.selected];dom.subtitle.textContent=`CASE A-${String(state.selected+1).padStart(2,'0')}: ${p.name} (${p.id}.${p.vector?"svg":"png"})`;dom['inspector-title'].textContent=`CASE A-${String(state.selected+1).padStart(2,'0')}: ${p.name.toUpperCase()}`;dom.badge.textContent=`${p.id}.${p.vector?"svg":"png"} · Seed ${state.seed+1}/5`;dom.seed.textContent=`Seed ${state.seed+1} / 5`;
+  const rings = activeRings();
+  dom.n.max = rings ? ringLimit : Math.max(20,state.N);
+  $('count-label').textContent = rings ? 'Concentric rings' : 'Mirror symmetry slices';
   dom.n.value=state.N;
-  dom['n-output'].textContent=`${state.N} (${(360/state.N).toFixed(1)}°)`;dom['speed-output'].textContent=`${state.speed.toFixed(1)}×`;
+  dom['n-output'].textContent=rings ? String(state.N) : `${state.N} (${(360/state.N).toFixed(1)}°)`;dom['speed-output'].textContent=`${state.speed.toFixed(1)}×`;
   syncMotion();
 }
 function updateCoordinate(id, value, suffix = '') {
@@ -233,8 +333,12 @@ function choose(index){
     if (isAndroidApp) discard(state.selected);
     else { imageState[state.selected]='idle'; state.textures[state.selected]=textureFor(presets[state.selected],state.selected); }
   }
-  state.selected=index;state.seed=0;state.N=presets[index].N;loadPresetImage(index);dom.presets.querySelectorAll('.preset').forEach((b,i)=>b.classList.toggle('active',i===index));wake(false);sync()}
-function thumbnail(canvas,index,time){const p=presets[index],s=p.seeds[0];drawKaleidoscope(canvas.getContext('2d'),112,112,state.textures[index],index===state.selected?state.N:p.N,s[0]+Math.sin(time+index)*5,s[1],s[2]+time*4)}
+  state.selected=index;state.seed=0;if(presets[index].dots)state.elapsed=0;state.N=presets[index].N;loadPresetImage(index);dom.presets.querySelectorAll('.preset').forEach((b,i)=>b.classList.toggle('active',i===index));wake(false);sync()}
+function thumbnail(canvas,index,time){
+  const p=presets[index],s=p.seeds[0];
+  if (p.dots && !(index===state.selected && state.customTexture))
+    return drawRings(canvas.getContext('2d'),112,112,p,p.N,...s,time,0,1);
+  drawKaleidoscope(canvas.getContext('2d'),112,112,state.textures[index],index===state.selected?state.N:p.N,s[0]+Math.sin(time+index)*5,s[1],s[2]+time*4)}
 function buildPresets(){presets.forEach((p,index)=>{const b=document.createElement('button'),can=document.createElement('canvas');b.className='preset';b.type='button';b.title=p.name;can.width=can.height=112;b.append(can,document.createTextNode(`${p.id}.${p.vector?"svg":"png"}`));b.onclick=()=>choose(index);dom.presets.append(b)})}
 function updateClock(){if(!dom['clock-toggle'].checked){dom.clock.textContent='10:08';dom.date.textContent='Tuesday, September 24';return}const d=new Date();dom.clock.textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false});dom.date.textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}
 function notice(text){dom.toast.textContent=text;dom.toast.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>dom.toast.classList.remove('show'),2500)}
@@ -254,9 +358,9 @@ function advanceMotion(now) {
 function loop(now) {
   const ease = advanceMotion(now);
   if (!isAndroidApp) {
-    drawKaleidoscope(ctx.aod,560,560,state.textures[state.selected],state.N,state.x,state.y,state.theta,.42+.58*ease);
+    drawCurrent(ctx.aod,560,560,state.textures[state.selected],state.N,state.x,state.y,state.theta,.42+.58*ease);
   }
-  if (dom['inspector-toggle'].checked && !dom.inspector.hidden) drawSource();
+  if (!activeRings() && dom['inspector-toggle'].checked && !dom.inspector.hidden) drawSource();
   if (!isAndroidApp || now - (state.thumbnailAt || 0) > 250) {
     state.thumbnailAt = now;
     dom.presets.querySelectorAll('canvas').forEach((can,i)=>thumbnail(can,i,state.elapsed));
@@ -284,7 +388,7 @@ function receiveCustomTexture(url,persist=true){const index=state.selected, img=
   if (!persist) state.customTexture = url;
   img.onload=()=>{
   if(request !== customRequest || index !== state.selected)return;
-  remember(index,normalizeImage(img));state.customTexture=url;
+  remember(index,normalizeImage(img));state.customTexture=url;sync();
   if (studioLoaded) paintHome();
   if (persist) {
     saveVisualState();
@@ -367,7 +471,7 @@ function beginAmbient(mode) {
       if (adapt) resize(adapt(now));
       advanceMotion(now);
       const dx=Math.sin(state.elapsed*.09)*8, dy=Math.cos(state.elapsed*.07)*8;
-      drawKaleidoscope(ambientCtx,canvas.width,canvas.height,state.textures[state.selected],
+      drawCurrent(ambientCtx,canvas.width,canvas.height,state.textures[state.selected],
         state.N,state.x+dx,state.y+dy,state.theta,.92);
     }
     requestAnimationFrame(render);
@@ -383,10 +487,10 @@ function paintHome() {
   if (!$('editor').hidden) return refreshEditor();
   const canvas = $('home-preview');
   resizeArt(canvas,desiredSize());
-  drawKaleidoscope(canvas.getContext('2d'), canvas.width, canvas.height,
+  drawCurrent(canvas.getContext('2d'), canvas.width, canvas.height,
     state.textures[state.selected], state.N, ...state.target);
   $('home-name').textContent = state.customTexture ? 'Custom texture' : presets[state.selected].name;
-  $('home-slices').textContent = state.N + ' slices';
+  $('home-slices').textContent = activeRings() ? state.N + ' rings · ' + activeRings().dots + ' dots per ring' : state.N + ' slices';
 }
 
 function setupHome() {
@@ -400,12 +504,16 @@ function setupHome() {
     button.setAttribute('aria-label', preset.name);
     button.append(tile);
     rail.append(button);
-    const image = new Image();
-    image.onload = () => {
-      if (studioLoaded) drawKaleidoscope(tile.getContext('2d'), 128, 128,
-        image, preset.N, ...preset.seeds[0], 1.35);
-    };
-    image.src = 'previews/' + preset.id + (preset.vector ? '.png' : '.jpg');
+    if (preset.dots) {
+      drawRings(tile.getContext('2d'),128,128,preset,preset.N,...preset.seeds[0],0,0,1);
+    } else {
+      const image = new Image();
+      image.onload = () => {
+        if (studioLoaded) drawKaleidoscope(tile.getContext('2d'), 128, 128,
+          image, preset.N, ...preset.seeds[0], 1.35);
+      };
+      image.src = 'previews/' + preset.id + (preset.vector ? '.png' : '.jpg');
+    }
     button.onclick = () => {
       if (index === state.selected && !state.customTexture) return;
       if (state.customTexture && index === state.selected) {
@@ -427,6 +535,7 @@ function setupHome() {
 }
 
 function setupEditor(rail, select) {
+  sync();
   const editor = $('editor'), sheet = $('sheet'), art = $('editor-art');
   const tabs = ['style', 'motion', 'display', 'advanced'];
   let adaptMotion;
@@ -443,7 +552,8 @@ function setupEditor(rail, select) {
   function render() {
     if (!tab) return;
     resizeArt(art,desiredSize());
-    const inspect = tab === 'advanced' && dom['inspector-toggle'].checked;
+    $('row-inspector-toggle').hidden = !!activeRings();
+    const inspect = !activeRings() && tab === 'advanced' && dom['inspector-toggle'].checked;
     $('source-slot').hidden = $('result-label').hidden = !inspect;
     if (tab === 'style') {
       $('style-name').textContent = state.customTexture ? 'Custom texture' : presets[state.selected].name;
@@ -452,7 +562,7 @@ function setupEditor(rail, select) {
     [state.x, state.y, state.theta] = state.target;
     syncMotion();
     if (inspect) drawSource();
-    drawKaleidoscope(art.getContext('2d'),art.width,art.height,state.textures[state.selected],state.N,...state.target);
+    drawCurrent(art.getContext('2d'),art.width,art.height,state.textures[state.selected],state.N,...state.target);
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     if (tab === 'motion' && state.speed > 0) {
@@ -466,7 +576,7 @@ function setupEditor(rail, select) {
       lastDraw = now;
       resizeArt(art,adaptMotion(now));
       advanceMotion(now);
-      drawKaleidoscope(art.getContext('2d'),art.width,art.height,state.textures[state.selected],state.N,state.x,state.y,state.theta);
+      drawCurrent(art.getContext('2d'),art.width,art.height,state.textures[state.selected],state.N,state.x,state.y,state.theta);
     }
     frame = requestAnimationFrame(animate);
   }

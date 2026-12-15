@@ -1,6 +1,6 @@
 # AOD Kaleidoscope Studio for Android
 
-Create a moving kaleidoscope from 21 built-in presets or your own image. Play it full screen or set it as Android’s screen saver while charging.
+Create a moving kaleidoscope from 25 built-in presets or your own image. Play it full screen or set it as Android’s screen saver while charging.
 
 **[Download the latest signed APK](https://github.com/0xTHAC0/aod-kaleidoscope-studio-android/releases/latest/download/AOD-Kaleidoscope-Studio.apk)** · Android 6.0+ · [Release notes and SHA-256 checksum](https://github.com/0xTHAC0/aod-kaleidoscope-studio-android/releases/latest)
 
@@ -56,6 +56,8 @@ To stop monitoring, tap **Turn off monitor** in the notification or switch off *
 If the screen stays dark, wake it once and let it time out naturally. If that works, check the monitor notification and your phone’s wake restrictions. If the display stays on indefinitely, close any app keeping it awake and check whether **Developer options → Stay awake** is enabled. If only **Kaleidoscope Bench** is installed, install the signed APK above to get the screen saver and monitor.
 
 ## Choose your look
+
+Swipe to the end of the preset row for four animated dot patterns — **Coral Tide**, **Violet Pulse**, **Lime Halo** and **Azure Spiral**. Open **Customize → Motion** to adjust the number of rings and the animation speed.
 
 | Home | Customize → Style | Customize → Display |
 | :---: | :---: | :---: |

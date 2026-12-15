@@ -12,10 +12,14 @@ function launch(search, bundle = source, saved, pixels=512) {
   if (saved) storage.set('aod-kaleidoscope-state-v1', JSON.stringify(saved));
   const nodes = new Map();
   const draws = [];
+  const dots = [];
   function node(id) {
     const context = new Proxy({}, {
       get: (_, key) => key === 'createRadialGradient' ? () => ({addColorStop(){}})
-        : () => { if (key === 'drawImage') draws.push(id); }
+        : (x,y,r) => {
+          if (key === 'drawImage') draws.push(id);
+          if (key === 'arc' && id === 'ambient-canvas') dots.push([x,y,r]);
+        }
     });
     return {
       set textContent(text) { writes++; this.text = String(text); },
@@ -44,13 +48,13 @@ function launch(search, bundle = source, saved, pixels=512) {
     requestAnimationFrame: fn => {frames.push(fn); return fn;},
     cancelAnimationFrame: fn => frames.splice(frames.indexOf(fn),1)
   });
-  return {api, frames, draws, get, images, storage, writes: () => writes};
+  return {api, frames, dots, draws, get, images, storage, writes: () => writes};
 }
 
 const home = launch('?platform=android');
 assert.equal(home.frames.length, 0);
 const tiles = home.get('home-presets').children;
-assert.equal(tiles.length, 21);
+assert.equal(tiles.length, 25);
 assert.equal(tiles[1]['aria-pressed'], 'true');
 tiles[5].onclick();
 assert.equal(home.get('home-name').textContent, 'Coral and indigo threads');
@@ -250,7 +254,11 @@ for (const [selected,preset] of hd.api.presets.entries()) {
       assert.deepEqual(Array.from(page.api.state.target),Array.from(target));
       assert.equal(page.get('ambient')['data-layout'],layout);
       page.frames.shift()(50);
-      assert.equal(page.draws.length,preset.N);
+      assert.equal(page.draws.length,preset.dots ? 0 : preset.N);
+      if (preset.dots) {
+        assert.equal(page.dots.length,preset.N*preset.dots);
+        assert.ok(page.dots.every(([x,y,r])=>Number.isFinite(x+y+r) && r>0));
+      }
       assert.equal(page.frames.length,1);
     }
   }
@@ -281,3 +289,32 @@ assert.equal(dreamAuto.api.state.quality,'auto');
 assert.equal(dreamAuto.get('ambient-canvas').width,1080);
 assert.equal(dreamAuto.api.state.selected,16);
 assert.equal(JSON.parse(dreamAuto.storage.get('aod-kaleidoscope-state-v1')).quality,'standard');
+
+// Procedural presets have no backing asset. They use the same pacing and
+// speed control in both the activity and Android's screen saver.
+for (const [offset,count] of [390,392,640,504].entries()) {
+  const selected=21+offset;
+  const picker=launch('?platform=android');
+  const requests=picker.images.length;
+  picker.get('home-presets').children[selected].onclick();
+  assert.equal(picker.images.length,requests);
+  assert.equal(picker.frames.length,0);
+  assert.equal(picker.get('count-label').textContent,'Concentric rings');
+  picker.get('home-presets').children[1].onclick();
+  assert.equal(picker.get('count-label').textContent,'Mirror symmetry slices');
+  for (const mode of ['ambient','dream']) {
+    for (const speed of [0,1]) {
+      const page=launch('?platform=android&mode='+mode,source,{selected,speed},1080);
+      page.frames.shift()(50);
+      assert.equal(page.dots.length,count);
+      const first=page.dots.splice(0);
+      page.frames.shift()(66);
+      assert.equal(page.dots.length,0);
+      page.frames.shift()(100);
+      assert.equal(page.dots.length,count);
+      if (speed) assert.notDeepEqual(page.dots,first);
+      else assert.deepEqual(page.dots,first);
+      assert.equal(page.api.cache.size,0);
+    }
+  }
+}
